@@ -6775,6 +6775,107 @@ console.log(params.siunitx+"|"+lines.length+"|"+div.innerHTML);
 				window.addEventListener("mouseup", function(e){
 					mouseup(e.pageX, e.pageY);		
 				});
+				var keydown = {
+					ctrl: false,
+					shift: false
+				};
+				window.addEventListener("keydown", (event) => {
+					switch (event.key.toLowerCase()) {
+						// Style
+						case "b":
+							if (keydown.ctrl) {
+								event.preventDefault();
+								table.toggleExecCommand('bold');
+							}
+							break;
+						case "i":
+							if (keydown.ctrl) {
+								event.preventDefault();
+								table.toggleExecCommand('italic');
+							}
+							break;
+						case "u":
+							if (keydown.ctrl) {
+								event.preventDefault();
+								table.toggleExecCommand('underline');
+							}
+							break;
+						
+						// Align
+						case "l":
+							if (keydown.ctrl && keydown.shift) {
+								event.preventDefault();
+								table.setAlign('l');
+							}
+							break;
+						case "r":
+							if (keydown.ctrl && keydown.shift) {
+								event.preventDefault();
+								table.setAlign('r');
+							}
+							break;
+						case "e":
+							if (keydown.ctrl && keydown.shift) {
+								event.preventDefault();
+								table.setAlign('c');
+							}
+							break;
+						case "j":
+							if (keydown.ctrl && keydown.shift) {
+								event.preventDefault();
+								table.setAlign('j');
+							}
+							break;
+						
+						// Generate
+						case "g":
+							if (keydown.ctrl) {
+								event.preventDefault();
+								table.generate();
+							}
+							break;
+						
+						// Open file
+						case "o":
+							if (keydown.ctrl && keydown.shift) {
+								event.preventDefault();
+								const input = document.getElementById('excel-file');
+								input.addEventListener("change", e => table.importExcel());
+								input.click();
+							}
+							break;
+						
+						// Remove cells content
+						case "delete":
+							const allCells = document.querySelectorAll("#table td[data-selected] .outer > div");
+							// If is strictly superior to 1, or if the exactly 1 cell is selected without being currently edited (on focus)
+							if(allCells.length >= 2 || (allCells.length == 1 && document.activeElement !== allCells[0])) {
+								event.preventDefault();
+								table.statesManager.registerState();
+								allCells.forEach((cell) => cell.innerHTML = '');
+							}
+							break;
+						
+						case "control":
+							keydown.ctrl = true;
+							break;
+						case "shift":
+							keydown.shift = true;
+							break;
+					}
+				});
+
+				window.addEventListener("keyup", (event) => {
+					switch (event.key) {
+						case "Control":
+							keydown.ctrl = false;
+							break;
+						case "Shift":
+							keydown.shift = false;
+							break;
+					}
+				});
+
 			}
 		})()
 	window.table = table;
